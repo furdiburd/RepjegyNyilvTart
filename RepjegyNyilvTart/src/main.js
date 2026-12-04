@@ -43,7 +43,7 @@ function renderFlights(flights) {
   if (flights.length === 0) {
     const row = document.createElement('tr')
     const cell = document.createElement('td')
-    cell.colSpan = 6
+    cell.colSpan = 7
     cell.className = 'text-center text-body-secondary py-4'
     cell.textContent = 'Nincs megjeleníthető járat.'
     row.append(cell)
@@ -62,6 +62,16 @@ function renderFlights(flights) {
     addCell(row, jarat.elindult ? 'Igen' : 'Nem')
     addCell(row, jarat.utiCel)
     addCell(row, jarat.kesik ? 'Igen' : 'Nem')
+
+    const actionCell = document.createElement('td')
+    const deleteButton = document.createElement('button')
+    deleteButton.type = 'button'
+    deleteButton.className = 'btn btn-outline-danger btn-sm'
+    deleteButton.dataset.deleteId = String(jarat.id)
+    deleteButton.textContent = 'Törlés'
+    deleteButton.setAttribute('aria-label', `${jarat.jaratszam} járat törlése`)
+    actionCell.append(deleteButton)
+    row.append(actionCell)
     tbody.append(row)
   })
 
@@ -74,6 +84,30 @@ function renderFlights(flights) {
   document.querySelector('#stat-average').textContent = `${ft.format(atlag)} Ft`
   document.querySelector('#stat-delayed').textContent = String(kesoJaratok)
 }
+
+tbody.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-delete-id]')
+  if (!button || button.disabled) return
+
+  const id = button.dataset.deleteId
+  const jarat = jaratok.find((item) => String(item.id) === id)
+  if (!jarat || !window.confirm(`Biztosan törlöd a(z) ${jarat.jaratszam} járatot?`)) return
+
+  button.disabled = true
+  message.hidden = true
+
+  try {
+    const response = await fetch(`${API_URL}/${encodeURIComponent(id)}`, { method: 'DELETE' })
+    if (!response.ok) throw new Error(`A járat törlése sikertelen (HTTP ${response.status}).`)
+
+    jaratok = jaratok.filter((item) => String(item.id) !== id)
+    renderFlights(jaratok)
+    showMessage('A járat sikeresen törölve.', 'success')
+  } catch (error) {
+    button.disabled = false
+    showMessage(error instanceof Error ? error.message : 'Ismeretlen hiba történt törlés közben.')
+  }
+})
 
 function setFieldError(name, error = '') {
   const field = form.elements[name]
