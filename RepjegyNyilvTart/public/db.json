@@ -1,0 +1,44 @@
+{
+  "jaratok": [
+    {
+      "id": 1,
+      "jaratszam": "WOW67821",
+      "jegyar": 69000,
+      "elindult": true,
+      "utiCel": "Mogyoród",
+      "kesik": true
+    },
+    {
+      "id": 2,
+      "jaratszam": "DAL49621",
+      "jegyar": 8979,
+      "elindult": false,
+      "utiCel": "Szekszárd",
+      "kesik": false
+    },
+    {
+      "id": 3,
+      "jaratszam": "BUD72341",
+      "jegyar": 15666,
+      "elindult": true,
+      "utiCel": "Budapest",
+      "kesik": false
+    },
+    {
+      "id": 4,
+      "jaratszam": "WIN60771",
+      "jegyar": 27924,
+      "elindult": false,
+      "utiCel": "Winblows",
+      "kesik": true
+    },
+    {
+      "id": 5,
+      "jaratszam": "TET12345",
+      "jegyar": 11111,
+      "elindult": false,
+      "utiCel": "Tesztváros",
+      "kesik": false
+    }
+  ]
+}
