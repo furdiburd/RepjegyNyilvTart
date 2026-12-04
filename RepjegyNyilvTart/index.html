@@ -53,14 +53,16 @@
           <section class="card shadow-sm">
             <div class="card-body">
               <h2 class="h5 mb-3">Új járat felvétele</h2>
-              <form id="flight-form">
+              <form id="flight-form" novalidate>
                 <div class="mb-3">
                   <label class="form-label" for="jaratszam">Járatszám</label>
                   <input class="form-control" id="jaratszam" name="jaratszam" type="text" required />
+                  <div class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label" for="jegyar">Jegyár (Ft)</label>
-                  <input class="form-control" id="jegyar" name="jegyar" type="number" min="0" required />
+                  <input class="form-control" id="jegyar" name="jegyar" type="number" min="0" step="1" required />
+                  <div class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label" for="elindult">Elindult</label>
@@ -69,10 +71,12 @@
                     <option value="true">Igen</option>
                     <option value="false">Nem</option>
                   </select>
+                  <div class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label" for="utiCel">Úti cél</label>
                   <input class="form-control" id="utiCel" name="utiCel" type="text" required />
+                  <div class="invalid-feedback"></div>
                 </div>
                 <div class="mb-3">
                   <label class="form-label" for="kesik">Késik</label>
@@ -81,8 +85,9 @@
                     <option value="true">Igen</option>
                     <option value="false">Nem</option>
                   </select>
+                  <div class="invalid-feedback"></div>
                 </div>
-                <button class="btn btn-primary w-100" type="button">Járat hozzáadása</button>
+                <button class="btn btn-primary w-100" id="submit-flight" type="submit">Járat hozzáadása</button>
               </form>
             </div>
           </section>
@@ -107,6 +112,7 @@
           </div>
         </section>
       </div>
+      <div class="alert mt-4 mb-0" id="app-message" role="status" aria-live="polite" hidden></div>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

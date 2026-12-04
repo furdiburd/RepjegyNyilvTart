@@ -1,16 +1,34 @@
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './style.css'
 
-const jaratok = [
-  { id: 1, jaratszam: 'WOW67821', jegyar: 69000, elindult: true, utiCel: 'Mogyoród', kesik: true },
-  { id: 2, jaratszam: 'DAL49621', jegyar: 8979, elindult: false, utiCel: 'Szekszárd', kesik: false },
-  { id: 3, jaratszam: 'BUD72341', jegyar: 15666, elindult: true, utiCel: 'Budapest', kesik: false },
-  { id: 4, jaratszam: 'WIN60771', jegyar: 27924, elindult: false, utiCel: 'Winblows', kesik: true },
-  { id: 5, jaratszam: 'TET12345', jegyar: 11111, elindult: false, utiCel: 'Tesztváros', kesik: false },
-]
-
+const API_URL = 'http://localhost:3000/jaratok'
+const mezok = ['jaratszam', 'jegyar', 'elindult', 'utiCel', 'kesik']
 const ft = new Intl.NumberFormat('hu-HU')
 const tbody = document.querySelector('#jaratok-tbody')
+const form = document.querySelector('#flight-form')
+const submitButton = document.querySelector('#submit-flight')
+const message = document.querySelector('#app-message')
+let jaratok = []
+
+function showMessage(text, type = 'danger') {
+  message.textContent = text
+  message.className = `alert alert-${type} mt-4 mb-0`
+  message.hidden = false
+}
+
+function isFlight(value) {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    Number.isInteger(value.id) &&
+    typeof value.jaratszam === 'string' &&
+    typeof value.jegyar === 'number' &&
+    Number.isFinite(value.jegyar) &&
+    typeof value.elindult === 'boolean' &&
+    typeof value.utiCel === 'string' &&
+    typeof value.kesik === 'boolean'
+  )
+}
 
 function addCell(row, value, className = '') {
   const cell = document.createElement('td')
@@ -57,4 +75,96 @@ function renderFlights(flights) {
   document.querySelector('#stat-delayed').textContent = String(kesoJaratok)
 }
 
-renderFlights(jaratok)
+function setFieldError(name, error = '') {
+  const field = form.elements[name]
+  const feedback = field.parentElement.querySelector('.invalid-feedback')
+  field.classList.toggle('is-invalid', Boolean(error))
+  feedback.textContent = error
+}
+
+function validateFlight(data) {
+  const errors = {}
+  const price = Number(data.jegyar)
+
+  if (!data.jaratszam.trim()) errors.jaratszam = 'A járatszám megadása kötelező.'
+  if (data.jegyar.trim() === '') errors.jegyar = 'A jegyár megadása kötelező.'
+  else if (!Number.isInteger(price) || price < 0) errors.jegyar = 'Egész, nem negatív jegyárat adj meg.'
+  if (!data.elindult) errors.elindult = 'Válaszd ki, hogy a járat elindult-e.'
+  if (!data.utiCel.trim()) errors.utiCel = 'Az úti cél megadása kötelező.'
+  if (!data.kesik) errors.kesik = 'Válaszd ki, hogy a járat késik-e.'
+
+  return errors
+}
+
+async function loadFlights() {
+  const response = await fetch(API_URL)
+  if (!response.ok) throw new Error(`A járatok lekérése sikertelen (HTTP ${response.status}).`)
+
+  const data = await response.json()
+  if (!Array.isArray(data) || !data.every(isFlight)) {
+    throw new Error('A szerver hibás formátumú járatadatokat küldött.')
+  }
+
+  jaratok = data
+  renderFlights(jaratok)
+}
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault()
+
+  const data = Object.fromEntries(mezok.map((name) => [name, form.elements[name].value]))
+  const errors = validateFlight(data)
+  mezok.forEach((name) => setFieldError(name, errors[name]))
+
+  if (Object.keys(errors).length > 0) {
+    form.elements[Object.keys(errors)[0]].focus()
+    return
+  }
+
+  const ujJarat = {
+    jaratszam: data.jaratszam.trim(),
+    jegyar: Number(data.jegyar),
+    elindult: data.elindult === 'true',
+    utiCel: data.utiCel.trim(),
+    kesik: data.kesik === 'true',
+  }
+
+  submitButton.disabled = true
+  message.hidden = true
+
+  try {
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(ujJarat),
+    })
+    if (!response.ok) throw new Error(`A járat mentése sikertelen (HTTP ${response.status}).`)
+
+    const mentettJarat = await response.json()
+    if (!isFlight(mentettJarat)) throw new Error('A szerver hibás választ adott mentéskor.')
+
+    jaratok.push(mentettJarat)
+    renderFlights(jaratok)
+    form.reset()
+    mezok.forEach((name) => setFieldError(name))
+    showMessage('A járat sikeresen hozzáadva.', 'success')
+  } catch (error) {
+    showMessage(error instanceof Error ? error.message : 'Ismeretlen hiba történt a mentés közben.')
+  } finally {
+    submitButton.disabled = false
+  }
+})
+
+mezok.forEach((name) => {
+  form.elements[name].addEventListener('input', () => setFieldError(name))
+  form.elements[name].addEventListener('change', () => setFieldError(name))
+})
+
+loadFlights().catch((error) => {
+  renderFlights([])
+  showMessage(
+    error instanceof Error
+      ? `${error.message} Indítsd el a JSON Servert az npm run server paranccsal.`
+      : 'Nem sikerült betölteni a járatokat.',
+  )
+})

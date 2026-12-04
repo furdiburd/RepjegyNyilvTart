@@ -39,6 +39,14 @@
       "elindult": false,
       "utiCel": "Tesztváros",
       "kesik": false
+    },
+    {
+      "jaratszam": "asd",
+      "jegyar": 123,
+      "elindult": true,
+      "utiCel": "asd",
+      "kesik": true,
+      "id": 6
     }
   ]
 }
